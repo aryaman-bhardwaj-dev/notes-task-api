@@ -1,9 +1,11 @@
 const express = require("express");
+const noteRoutes = require("./routes/noteRoutes");
 
 const app = express();
 
 // Middleware to parse JSON request bodies
 app.use(express.json());
+app.use("/api/v1/notes", noteRoutes);
 
 // Health-check route
 app.get("/health", (req, res) => {
@@ -14,4 +16,3 @@ app.get("/health", (req, res) => {
 });
 
 module.exports = app;
-
