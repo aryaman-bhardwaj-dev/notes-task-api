@@ -2,11 +2,16 @@ const Note = require("../models/Note");
 
 // Create a new note
 const createNote = async (req, res) => {
-  const { title, content } = req.body;
+  const { completed, title, sort, page, limit } = req.query;
+  const pageNumber = Math.max(parseInt(page) || 1, 1);
+  const limitNumber = Math.max(parseInt(limit) || 10, 1);
+
+  const skip = (pageNumber - 1) * limitNumber;
 
   const note = await Note.create({
     title,
     content,
+    completed,
   });
 
   res.status(201).json({
@@ -17,8 +22,40 @@ const createNote = async (req, res) => {
 };
 
 // Get all notes
+// Get all notes with filtering, sorting and pagination
 const getNotes = async (req, res) => {
-  const notes = await Note.find();
+  const { completed, title, sort, page, limit } = req.query;
+
+  // Pagination calculations
+  const pageNumber = Math.max(parseInt(page) || 1, 1);
+  const limitNumber = Math.max(parseInt(limit) || 10, 1);
+  const skip = (pageNumber - 1) * limitNumber;
+
+  // Filtering
+  const filter = {};
+
+  if (completed !== undefined) {
+    filter.completed = completed === "true";
+  }
+
+  if (title) {
+    filter.title = { $regex: title, $options: "i" };
+  }
+
+  // Sorting
+  let sortOption = {};
+
+  if (sort === "latest") {
+    sortOption = { createdAt: -1 };
+  } else if (sort === "oldest") {
+    sortOption = { createdAt: 1 };
+  }
+
+  // Fetch notes
+  const notes = await Note.find(filter)
+    .sort(sortOption)
+    .skip(skip)
+    .limit(limitNumber);
 
   res.status(200).json({
     success: true,
