@@ -1,6 +1,6 @@
 const express = require("express");
 const noteRoutes = require("./routes/noteRoutes");
-
+const errorHandler = require("./middleware/errorHandler");
 const app = express();
 
 // Middleware to parse JSON request bodies
@@ -14,5 +14,6 @@ app.get("/health", (req, res) => {
     message: "Notes Task API is running",
   });
 });
-
+// Centralized error handling middleware
+app.use(errorHandler);
 module.exports = app;
